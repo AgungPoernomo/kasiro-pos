@@ -1,0 +1,19 @@
+{
+  "name": "kasiro-pos",
+  "version": "1.0.0",
+  "description": "Kasiro — Aplikasi Kasir Digital (Web-based POS)",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx -y http-server -p 8085",
+    "dev": "npx -y http-server -p 8085"
+  },
+  "keywords": [
+    "pos",
+    "kasir",
+    "kasiro",
+    "point-of-sale",
+    "digital-cashier"
+  ],
+  "author": "Kasiro",
+  "license": "MIT"
+}

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+    
+    <!-- Receipt Shadow -->
+    <filter id="dropShadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#1e1b4b" flood-opacity="0.25" />
+    </filter>
+
+    <!-- Badge Shadow -->
+    <filter id="badgeShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#065f46" flood-opacity="0.3" />
+    </filter>
+  </defs>
+
+  <!-- Rounded App Icon Background -->
+  <rect x="32" y="32" width="448" height="448" rx="96" fill="url(#bgGrad)" />
+
+  <!-- Receipt Graphic with Serrated Bottom Edge -->
+  <g filter="url(#dropShadow)">
+    <path d="
+      M 144 112 
+      H 368 
+      V 368 
+      L 352 356 L 336 368 L 320 356 L 304 368 L 288 356 L 272 368 L 256 356 
+      L 240 368 L 224 356 L 208 368 L 192 356 L 176 368 L 160 356 L 144 368 
+      Z" 
+      fill="#ffffff" />
+    
+    <!-- Receipt Content Lines -->
+    <!-- Top Header Line -->
+    <rect x="176" y="152" width="80" height="14" rx="7" fill="#4f46e5" opacity="0.85" />
+    <rect x="304" y="152" width="32" height="14" rx="7" fill="#6366f1" opacity="0.4" />
+    
+    <!-- Separator Line -->
+    <line x1="176" y1="184" x2="336" y2="184" stroke="#e0e7ff" stroke-width="4" stroke-dasharray="8 6" />
+
+    <!-- Item Lines -->
+    <rect x="176" y="208" width="100" height="10" rx="5" fill="#64748b" opacity="0.7" />
+    <rect x="300" y="208" width="36" height="10" rx="5" fill="#475569" opacity="0.8" />
+
+    <rect x="176" y="232" width="70" height="10" rx="5" fill="#64748b" opacity="0.7" />
+    <rect x="292" y="232" width="44" height="10" rx="5" fill="#475569" opacity="0.8" />
+
+    <rect x="176" y="256" width="110" height="10" rx="5" fill="#64748b" opacity="0.7" />
+    <rect x="308" y="256" width="28" height="10" rx="5" fill="#475569" opacity="0.8" />
+
+    <!-- Solid Divider -->
+    <line x1="176" y1="284" x2="336" y2="284" stroke="#cbd5e1" stroke-width="4" />
+
+    <!-- Total Line -->
+    <rect x="176" y="304" width="60" height="14" rx="7" fill="#0f172a" />
+    <rect x="272" y="302" width="64" height="18" rx="6" fill="#10b981" />
+  </g>
+
+  <!-- Green Checklist Badge on Bottom Right -->
+  <g filter="url(#badgeShadow)">
+    <circle cx="360" cy="360" r="52" fill="#10b981" stroke="#ffffff" stroke-width="8" />
+    <!-- Checkmark icon -->
+    <path d="M 338 360 L 352 374 L 382 344" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>

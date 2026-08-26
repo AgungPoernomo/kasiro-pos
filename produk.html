@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kasiro — Data Produk & Stok</title>
+  <meta name="description" content="Manajemen Master Data Produk dan Inventaris Stok Kasiro POS.">
+  
+  <link rel="icon" href="assets/kasiro-logo.svg" type="image/svg+xml">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              indigo: '#4f46e5',
+              emerald: '#10b981',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-slate-50 text-slate-800 pb-16 pt-24 min-h-screen">
+
+  <div id="navbar-container"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    
+    <!-- Top Summary Stats Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+      
+      <!-- Total Jenis Produk Card -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Produk</p>
+          <h3 class="text-2xl font-black text-slate-900 brand-font mt-0.5" id="stat-total-products">0</h3>
+        </div>
+      </div>
+
+      <!-- Stok Menipis Card -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Stok Menipis (≤10)</p>
+          <h3 class="text-2xl font-black text-amber-600 brand-font mt-0.5" id="stat-low-stock">0</h3>
+        </div>
+      </div>
+
+      <!-- Nilai Inventaris Card -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Nilai Inventaris</p>
+          <h3 class="text-2xl font-black text-emerald-600 brand-font mt-0.5" id="stat-total-value">Rp 0</h3>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Main Table Container -->
+    <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm space-y-6">
+      
+      <!-- Action Bar -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+        
+        <!-- Search Input -->
+        <div class="relative w-full sm:w-80">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          </div>
+          <input type="text" id="search-produk-list" 
+                 placeholder="Cari kode atau nama produk..." 
+                 class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+        </div>
+
+        <!-- Add Button -->
+        <button id="btn-open-add-modal" 
+                class="w-full sm:w-auto py-2.5 px-5 rounded-xl bg-gradient-kasiro text-white font-bold text-sm shadow-md shadow-indigo-500/20 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+          <span>Tambah Produk Baru</span>
+        </button>
+
+      </div>
+
+      <!-- Products Data Table -->
+      <div class="overflow-x-auto rounded-2xl border border-slate-100">
+        <table class="w-full text-left text-sm text-slate-600">
+          <thead class="bg-slate-50 text-xs text-slate-400 uppercase tracking-wider border-b border-slate-200/80 font-semibold">
+            <tr>
+              <th class="py-3.5 px-4">Kode Produk</th>
+              <th class="py-3.5 px-4">Nama Produk</th>
+              <th class="py-3.5 px-4">Harga Satuan</th>
+              <th class="py-3.5 px-4">Satuan</th>
+              <th class="py-3.5 px-4">Stok Available</th>
+              <th class="py-3.5 px-4 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="table-products-body" class="divide-y divide-slate-100 bg-white">
+            <!-- Populated dynamically -->
+            <tr>
+              <td colspan="6" class="text-center py-8 text-slate-400">Memuat data produk...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- MODAL FORM PRODUK (TAMBAH / EDIT) -->
+  <div id="modal-product-form" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden modal-backdrop">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden modal-content">
+      
+      <!-- Modal Header -->
+      <div class="bg-gradient-kasiro p-6 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-bold brand-font" id="modal-form-title">Tambah Produk Baru</h3>
+          <p class="text-xs text-white/80 mt-0.5">Isi data produk dengan benar</p>
+        </div>
+        <button id="btn-close-product-modal" class="text-white/80 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-full transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- Form Body -->
+      <form id="form-product" class="p-6 space-y-4">
+        <input type="hidden" id="input-product-id">
+
+        <!-- Kode Produk -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            Kode Produk <span class="text-rose-500">*</span>
+          </label>
+          <div class="flex gap-2">
+            <input type="text" id="input-kode" required placeholder="mis. BRG-001"
+                   class="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+            <button type="button" id="btn-generate-code" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-colors">
+              Auto Kode
+            </button>
+          </div>
+        </div>
+
+        <!-- Nama Produk -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            Nama Produk <span class="text-rose-500">*</span>
+          </label>
+          <input type="text" id="input-nama" required placeholder="mis. Kopi Sachet Espressini"
+                 class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+        </div>
+
+        <!-- Harga & Satuan Grid -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              Harga Satuan (Rp) <span class="text-rose-500">*</span>
+            </label>
+            <input type="number" id="input-harga" required min="0" step="100" placeholder="3500"
+                   class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              Satuan Unit <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="input-satuan" required placeholder="pcs, kg, botol..." defaultValue="pcs"
+                   class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+          </div>
+        </div>
+
+        <!-- Jumlah Stok -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            Jumlah Stok <span class="text-rose-500">*</span>
+          </label>
+          <input type="number" id="input-stok" required min="0" placeholder="100"
+                 class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+        </div>
+
+        <!-- Modal Actions -->
+        <div class="pt-4 flex gap-3">
+          <button type="button" id="btn-cancel-product-modal" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50 transition-colors">
+            Batal
+          </button>
+          <button type="submit" id="btn-save-product" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-kasiro text-white font-bold text-xs shadow-md shadow-indigo-500/20 hover:scale-[1.01] transition-all">
+            Simpan Produk
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { renderNavbar } from './js/navbar.js';
+    import { initProduk } from './js/produk.js';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderNavbar('produk');
+      initProduk();
+    });
+  </script>
+</body>
+</html>

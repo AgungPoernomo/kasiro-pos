@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kasiro — Rekapitulasi Laporan Penjualan</title>
+  <meta name="description" content="Laporan Penjualan, Analytics Grafik & Export PDF Kasiro POS.">
+  
+  <link rel="icon" href="assets/kasiro-logo.svg" type="image/svg+xml">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              indigo: '#4f46e5',
+              emerald: '#10b981',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- jsPDF & AutoTable CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <!-- SweetAlert2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-slate-50 text-slate-800 pb-16 pt-24 min-h-screen">
+
+  <div id="navbar-container"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    
+    <!-- Top Header & Filter Controls Card -->
+    <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-sm flex flex-col lg:flex-row items-center justify-between gap-5">
+      
+      <div>
+        <h2 class="text-xl font-bold text-slate-900 brand-font">Rekapitulasi Penjualan</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Analisis performa bisnis dan laporan histori transaksi</p>
+      </div>
+
+      <!-- Filter Buttons & Export Action -->
+      <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-start lg:justify-end">
+        
+        <!-- Period Preset Pills -->
+        <div class="bg-slate-100 p-1 rounded-2xl flex items-center gap-1 text-xs font-semibold">
+          <button type="button" data-period="today" class="btn-period-filter px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 transition-all">Hari Ini</button>
+          <button type="button" data-period="week" class="btn-period-filter px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 transition-all">Minggu Ini</button>
+          <button type="button" data-period="month" class="btn-period-filter px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 transition-all">Bulan Ini</button>
+          <button type="button" data-period="all" class="btn-period-filter px-3 py-1.5 rounded-xl bg-white text-slate-900 shadow-sm font-bold transition-all">Semua</button>
+        </div>
+
+        <!-- Custom Date Range Picker Inputs -->
+        <div class="flex items-center gap-1.5 text-xs bg-slate-50 border border-slate-200 p-1 rounded-2xl">
+          <input type="date" id="filter-start-date" class="bg-transparent px-2 py-1 focus:outline-none text-slate-700">
+          <span class="text-slate-400 font-bold">-</span>
+          <input type="date" id="filter-end-date" class="bg-transparent px-2 py-1 focus:outline-none text-slate-700">
+        </div>
+
+        <!-- PDF Export Button -->
+        <button id="btn-export-pdf" 
+                class="py-2.5 px-4 rounded-2xl bg-gradient-kasiro text-white font-bold text-xs shadow-md shadow-indigo-500/20 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+          <span>Export PDF</span>
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- Summary Metrics Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      
+      <!-- Total Pendapatan -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Pendapatan</span>
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          </div>
+        </div>
+        <h3 class="text-2xl font-black text-emerald-600 brand-font" id="metric-revenue">Rp 0</h3>
+        <p class="text-[11px] text-slate-400" id="metric-revenue-sub">Omzet Kotor Terhitung</p>
+      </div>
+
+      <!-- Total Transaksi -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Transaksi</span>
+          <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+          </div>
+        </div>
+        <h3 class="text-2xl font-black text-slate-900 brand-font" id="metric-transactions">0</h3>
+        <p class="text-[11px] text-slate-400" id="metric-trans-sub">Nota Berhasil Selesai</p>
+      </div>
+
+      <!-- Produk Terlaris -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Produk Terlaris</span>
+          <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+          </div>
+        </div>
+        <h3 class="text-lg font-bold text-slate-800 line-clamp-1" id="metric-top-product">-</h3>
+        <p class="text-[11px] text-amber-600 font-semibold" id="metric-top-product-qty">0 Terjual</p>
+      </div>
+
+      <!-- Rata-rata Nilai Transaksi -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Rata-rata Transaksi</span>
+          <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+          </div>
+        </div>
+        <h3 class="text-2xl font-black text-purple-700 brand-font" id="metric-avg-transaction">Rp 0</h3>
+        <p class="text-[11px] text-slate-400">Basket Size Pembeli</p>
+      </div>
+
+    </div>
+
+    <!-- Analytics Charts Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Chart 1: Revenue & Sales Trend (8 Cols) -->
+      <div class="lg:col-span-8 bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-slate-800 text-base">Grafik Tren Penjualan</h3>
+          <span class="text-xs font-semibold text-slate-400">Pendapatan vs Hari</span>
+        </div>
+        <div class="h-64 sm:h-72">
+          <canvas id="chart-sales-trend"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 2: Top Products Distribution (4 Cols) -->
+      <div class="lg:col-span-4 bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm space-y-4">
+        <h3 class="font-bold text-slate-800 text-base">Distribusi Produk Terlaris</h3>
+        <div class="h-64 sm:h-72 flex items-center justify-center">
+          <canvas id="chart-products-pie"></canvas>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Tables Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Left: Sold Products Summary Table (6 Cols) -->
+      <div class="lg:col-span-6 bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm space-y-4">
+        <h3 class="font-bold text-slate-800 text-base">Rincian Penjualan per Produk</h3>
+        <div class="overflow-x-auto rounded-2xl border border-slate-100">
+          <table class="w-full text-left text-xs text-slate-600">
+            <thead class="bg-slate-50 text-slate-400 uppercase tracking-wider font-semibold">
+              <tr>
+                <th class="py-3 px-3">Kode</th>
+                <th class="py-3 px-3">Nama Produk</th>
+                <th class="py-3 px-3 text-center">Qty Terjual</th>
+                <th class="py-3 px-3 text-right">Total Pendapatan</th>
+              </tr>
+            </thead>
+            <tbody id="table-sold-products" class="divide-y divide-slate-100">
+              <tr><td colspan="4" class="text-center py-6 text-slate-400">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Right: Riwayat Struk Keluar & Histori Transaksi (6 Cols) -->
+      <div class="lg:col-span-6 bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+              <span>Riwayat Struk Keluar</span>
+              <span id="receipt-count-badge" class="bg-indigo-100 text-indigo-700 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+            </h3>
+            <p class="text-xs text-slate-400">Klik 'Lihat Struk' untuk pratinjau & cetak ulang nota</p>
+          </div>
+          
+          <div class="relative min-w-[180px]">
+            <input type="text" id="search-receipt" 
+                   placeholder="Cari Kode TRX / Item..." 
+                   class="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+            <svg class="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-100">
+          <table class="w-full text-left text-xs text-slate-600">
+            <thead class="bg-slate-50 text-slate-400 uppercase tracking-wider font-semibold">
+              <tr>
+                <th class="py-3 px-3">Kode TRX</th>
+                <th class="py-3 px-3">Tanggal & Waktu</th>
+                <th class="py-3 px-3">Rincian Item</th>
+                <th class="py-3 px-3 text-right">Total</th>
+                <th class="py-3 px-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="table-transactions-history" class="divide-y divide-slate-100">
+              <tr><td colspan="5" class="text-center py-6 text-slate-400">Memuat histori...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- MODAL NOTA DIGITAL / RIWAYAT STRUK KELUAR -->
+  <div id="modal-receipt" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden modal-backdrop">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden modal-content flex flex-col">
+      
+      <!-- Receipt Header -->
+      <div class="bg-gradient-kasiro p-6 text-white text-center relative">
+        <button id="btn-close-modal" class="absolute top-4 right-4 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-full transition-colors no-print">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+        <img src="assets/kasiro-logo.svg" alt="Logo" class="w-12 h-12 mx-auto mb-2 drop-shadow-md">
+        <h3 class="text-2xl font-black brand-font tracking-tight">Kasiro POS</h3>
+        <p class="text-xs text-white/80 mt-0.5">Simple. Fast. Yours.</p>
+        <span class="inline-block mt-3 px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-semibold">
+          ✓ Struk Keluar Digital
+        </span>
+      </div>
+
+      <!-- Printable Receipt Body -->
+      <div id="printable-receipt" class="p-6 space-y-4 receipt-paper text-slate-800 text-sm">
+        
+        <div class="border-b border-dashed border-slate-200 pb-3 space-y-1 text-xs">
+          <div class="flex justify-between text-slate-500">
+            <span>Kode Transaksi:</span>
+            <span class="font-bold text-slate-800" id="receipt-code">TRX-0000</span>
+          </div>
+          <div class="flex justify-between text-slate-500">
+            <span>Tanggal & Waktu:</span>
+            <span class="font-medium text-slate-800" id="receipt-date">-</span>
+          </div>
+          <div class="flex justify-between text-slate-500">
+            <span>Kasir / Pemilik:</span>
+            <span class="font-medium text-slate-800">Admin Toko</span>
+          </div>
+        </div>
+
+        <!-- Items Table -->
+        <div class="space-y-2 border-b border-dashed border-slate-200 pb-3" id="receipt-items-container">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Totals -->
+        <div class="space-y-1.5 text-xs pt-1">
+          <div class="flex justify-between text-slate-600">
+            <span>Total Belanja:</span>
+            <span class="font-bold text-slate-900 text-sm" id="receipt-total">Rp 0</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Uang Dibayar:</span>
+            <span class="font-medium text-slate-800" id="receipt-pay">Rp 0</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Kembalian:</span>
+            <span class="font-bold text-emerald-600" id="receipt-change">Rp 0</span>
+          </div>
+        </div>
+
+        <div class="text-center pt-4 text-xs text-slate-400 border-t border-slate-100">
+          <p>Terima kasih telah berbelanja!</p>
+          <p class="font-mono text-[10px] text-slate-400 mt-1">kasiro-pos.digital</p>
+        </div>
+
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="p-4 bg-slate-50 border-t border-slate-100 flex gap-3 no-print">
+        <button id="btn-print-receipt" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+          </svg>
+          <span>Cetak Struk</span>
+        </button>
+        
+        <button id="btn-close-modal-bottom" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs flex items-center justify-center gap-2 transition-colors">
+          <span>Tutup</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script type="module">
+    import { renderNavbar } from './js/navbar.js';
+    import { initRekapitulasi } from './js/rekapitulasi.js';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderNavbar('rekapitulasi');
+      initRekapitulasi();
+    });
+  </script>
+</body>
+</html>

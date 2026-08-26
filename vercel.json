@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": "kasiro-pos",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/dashboard", "destination": "/index.html" },
+    { "source": "/produk", "destination": "/produk.html" },
+    { "source": "/rekapitulasi", "destination": "/rekapitulasi.html" }
+  ]
+}

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kasiro — Dashboard Kasir Digital</title>
+  <meta name="description" content="Aplikasi Kasir Digital Modern, Ringan & Cepat untuk Transaksi Toko Anda.">
+  
+  <!-- Favicon -->
+  <link rel="icon" href="assets/kasiro-logo.svg" type="image/svg+xml">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              indigo: '#4f46e5',
+              emerald: '#10b981',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- SweetAlert2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-slate-50 text-slate-800 pb-16 pt-24 min-h-screen">
+
+  <!-- Floating Top Navbar Container -->
+  <div id="navbar-container"></div>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- LEFT COLUMN: Catalog & Product Search (7 Cols on LG) -->
+      <section class="lg:col-span-7 space-y-6">
+        
+        <!-- Search & Filter Bar Card -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="relative w-full">
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+              </svg>
+            </div>
+            <input type="text" id="search-product" 
+                   placeholder="Cari nama produk atau kode (mis. BRG-001)..." 
+                   class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+          </div>
+          
+          <div class="flex items-center gap-2 w-full sm:w-auto shrink-0 justify-between sm:justify-start">
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Status:</span>
+            <span id="storage-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              Local Engine
+            </span>
+          </div>
+        </div>
+
+        <!-- Product Grid Header -->
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <span>Katalog Produk</span>
+            <span id="product-count-badge" class="bg-indigo-100 text-indigo-700 text-xs px-2.5 py-0.5 rounded-full font-semibold">0</span>
+          </h2>
+          <p class="text-xs text-slate-500 hidden sm:block">Klik produk untuk menambahkan ke keranjang</p>
+        </div>
+
+        <!-- Product Cards Container -->
+        <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          <!-- Skeleton Loading -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 animate-pulse h-40"></div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 animate-pulse h-40"></div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 animate-pulse h-40"></div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT COLUMN: Shopping Cart & Checkout Panel (5 Cols on LG) -->
+      <section class="lg:col-span-5">
+        <div class="sticky top-24 bg-white rounded-3xl p-5 sm:p-6 shadow-xl border border-slate-200/90 flex flex-col justify-between min-h-[620px]">
+          
+          <div>
+            <!-- Cart Header -->
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-800 text-base">Keranjang Belanja</h3>
+                  <p class="text-xs text-slate-400" id="cart-item-count">0 Item</p>
+                </div>
+              </div>
+              
+              <button id="btn-clear-cart" class="text-xs font-semibold text-rose-500 hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition-colors hidden">
+                Kosongkan
+              </button>
+            </div>
+
+            <!-- Cart Items Scrollable List -->
+            <div id="cart-items-list" class="my-4 max-h-[260px] overflow-y-auto space-y-3 pr-1">
+              <!-- Empty Cart State -->
+              <div class="text-center py-12 px-4">
+                <div class="w-16 h-16 mx-auto mb-3 text-slate-300 bg-slate-50 rounded-full flex items-center justify-center">
+                  <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"></path>
+                  </svg>
+                </div>
+                <p class="text-sm font-semibold text-slate-500">Keranjang masih kosong</p>
+                <p class="text-xs text-slate-400 mt-1">Pilih item dari katalog di sebelah kiri</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Summary & Payment Calculation Section -->
+          <div class="pt-4 border-t border-slate-100 space-y-4">
+            
+            <!-- Price Summary -->
+            <div class="space-y-2 text-sm">
+              <div class="flex justify-between text-slate-500">
+                <span>Subtotal</span>
+                <span font-medium id="cart-subtotal">Rp 0</span>
+              </div>
+              <div class="flex justify-between items-center pt-1 border-t border-slate-100">
+                <span class="text-base font-bold text-slate-900">Total Belanja</span>
+                <span class="text-xl font-extrabold text-indigo-600" id="cart-total">Rp 0</span>
+              </div>
+            </div>
+
+            <!-- Cash Payment Input & Shortcuts -->
+            <div class="space-y-2">
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Uang Dibayar (Cash)
+              </label>
+              
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-bold text-slate-400">Rp</span>
+                <input type="number" id="input-pay-amount" placeholder="0" min="0" 
+                       class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+              </div>
+
+              <!-- Quick Pay Presets -->
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <button type="button" data-preset="pas" class="btn-preset px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors">
+                  Uang Pas
+                </button>
+                <button type="button" data-preset="10000" class="btn-preset px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors">
+                  10 rb
+                </button>
+                <button type="button" data-preset="20000" class="btn-preset px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors">
+                  20 rb
+                </button>
+                <button type="button" data-preset="50000" class="btn-preset px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors">
+                  50 rb
+                </button>
+                <button type="button" data-preset="100000" class="btn-preset px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors">
+                  100 rb
+                </button>
+              </div>
+            </div>
+
+            <!-- Change Calculation -->
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+              <span class="text-xs font-bold text-emerald-800">Kembalian</span>
+              <span class="text-base font-extrabold text-emerald-700" id="cart-change">Rp 0</span>
+            </div>
+
+            <!-- Checkout Action Button -->
+            <button id="btn-checkout" disabled
+                    class="w-full py-3.5 px-6 rounded-2xl bg-slate-200 text-slate-400 font-extrabold text-base tracking-wide shadow-none transition-all duration-200 flex items-center justify-center gap-2 cursor-not-allowed">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+              <span>Bayar & Selesaikan Transaksi</span>
+            </button>
+
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- MODAL NOTA DIGITAL (POPUP CHECKOUT SUCCESS) -->
+  <div id="modal-receipt" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden modal-backdrop">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden modal-content flex flex-col">
+      
+      <!-- Receipt Header -->
+      <div class="bg-gradient-kasiro p-6 text-white text-center relative">
+        <button id="btn-close-modal" class="absolute top-4 right-4 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-full transition-colors no-print">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+        <img src="assets/kasiro-logo.svg" alt="Logo" class="w-12 h-12 mx-auto mb-2 drop-shadow-md">
+        <h3 class="text-2xl font-black brand-font tracking-tight">Kasiro POS</h3>
+        <p class="text-xs text-white/80 mt-0.5">Simple. Fast. Yours.</p>
+        <span class="inline-block mt-3 px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-semibold">
+          ✓ Transaksi Berhasil
+        </span>
+      </div>
+
+      <!-- Printable Receipt Body -->
+      <div id="printable-receipt" class="p-6 space-y-4 receipt-paper text-slate-800 text-sm">
+        
+        <div class="border-b border-dashed border-slate-200 pb-3 space-y-1 text-xs">
+          <div class="flex justify-between text-slate-500">
+            <span>Kode Transaksi:</span>
+            <span class="font-bold text-slate-800" id="receipt-code">TRX-0000</span>
+          </div>
+          <div class="flex justify-between text-slate-500">
+            <span>Tanggal & Waktu:</span>
+            <span class="font-medium text-slate-800" id="receipt-date">-</span>
+          </div>
+          <div class="flex justify-between text-slate-500">
+            <span>Kasir / Pemilik:</span>
+            <span class="font-medium text-slate-800">Admin Toko</span>
+          </div>
+        </div>
+
+        <!-- Items Table -->
+        <div class="space-y-2 border-b border-dashed border-slate-200 pb-3" id="receipt-items-container">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Totals -->
+        <div class="space-y-1.5 text-xs pt-1">
+          <div class="flex justify-between text-slate-600">
+            <span>Total Belanja:</span>
+            <span class="font-bold text-slate-900 text-sm" id="receipt-total">Rp 0</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Uang Dibayar:</span>
+            <span class="font-medium text-slate-800" id="receipt-pay">Rp 0</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Kembalian:</span>
+            <span class="font-bold text-emerald-600" id="receipt-change">Rp 0</span>
+          </div>
+        </div>
+
+        <div class="text-center pt-4 text-xs text-slate-400 border-t border-slate-100">
+          <p>Terima kasih telah berbelanja!</p>
+          <p class="font-mono text-[10px] text-slate-400 mt-1">kasiro-pos.digital</p>
+        </div>
+
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="p-4 bg-slate-50 border-t border-slate-100 flex gap-3 no-print">
+        <button id="btn-print-receipt" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+          </svg>
+          <span>Cetak Struk</span>
+        </button>
+        
+        <button id="btn-new-transaction" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-kasiro text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-indigo-500/20 transition-all">
+          <span>Transaksi Baru</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script type="module">
+    import { renderNavbar } from './js/navbar.js';
+    import { initDashboard } from './js/dashboard.js';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderNavbar('dashboard');
+      initDashboard();
+    });
+  </script>
+</body>
+</html>
